@@ -486,8 +486,32 @@ rete, notifica errori di configurazione, gestione dei cammini e collegamenti.
 Queste informazioni però sono difficili da reperire per cui ci sono protocolli
 come ICMP (internet control message protocol) che pian piano le imparano o le
 ricavano usando i pacchetti di livello IP (arancione). In pratica quando
-qualcosa ha un problema manda la notifica a tutti i router o il gestore in modo
+qualcosa ha un problema manda la notifica a tutti i router o al gestore in modo
 tale che tutti possano ricalcolre le loro tabelle. Per verificare la
-connessione tra due dispositivi si usa il comando ping che invia richieste ICMP all-host mentre per verificare la
-sequenza di router attraversati si usa traceroute, spedisce messaggi ICMP in sequenza sempre più lontano (cambiano i TTL).
+connessione tra due dispositivi si usa il comando ping che invia richieste ICMP
+all'host specificato mentre per verificare la sequenza di router attraversati
+si usa traceroute, spedisce messaggi ICMP in sequenza sempre più lontano
+(cambiano i TTL). A volte però i router possono non rispondere oppure non
+ritrasmettere il pacchetto contenente la richiest ICMP e nel terminale si
+vedono solo asterschi: non è possibile dire, data una sequenza di asterischi,
+se è un router che maschera tutti oppure che nscarta sileziosamente oppure non
+si riesce ancora a trovare il destinatario. La traceroute IPv4 manda una sonda
+UDP.
+
+\paragraph{Protocollo ARP e LARP}
+Sono sempre protocolli livelli come icmp, stanno per \textit{Address resolution
+    Protocol} e \textit{Revers Address Resolution Protocol}. Ogni sceda di rete,
+oltre ad avere il proprio indirizzo MAC univoco, possiede anche il proprio
+indirizzo IP per identificare il dispositivo a livello di rete; quando però un
+router non sa a quale indirizzo MAC è associato l'IP manda un broadcast a tutti
+i dispositivi e solo quello che ha quell'IP risponde evidenziando il proprio
+MAC address. Quello appena descritto è il protocollo ARP mentre il RARP
+funziona al contrario: chiede l'indirizzo IP di un indirizzo MAC già noto. Il
+RARP funziona solo a livello locale perchè manda direttamente la richiesta a
+livello rete. Questi protocolli servono per riempire l'arp table.
+
+\paragraph{DHCP}
+Questo protocollo serva a configurare in modo automatico un host di una rete,
+sta per \textit{Dynamic Host Configuration Protocol}, per far ciò è però
+necessario un \textbf{server DHCP} che implementa il servizio di assegnamento.
 \end{document}
