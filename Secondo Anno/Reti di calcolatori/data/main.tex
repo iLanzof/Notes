@@ -514,4 +514,66 @@ livello rete. Questi protocolli servono per riempire l'arp table.
 Questo protocollo serva a configurare in modo automatico un host di una rete,
 sta per \textit{Dynamic Host Configuration Protocol}, per far ciò è però
 necessario un \textbf{server DHCP} che implementa il servizio di assegnamento.
+E' molto utilizzato per le connessioni wireless quando diversi dispositivi si
+collegano/scollegano ad una rete e permette di avere si indirizzi dinamici che
+statici per gli host della rete. Serve sempre almeno un server HCP che come
+processo demone è semore in esecuzione per poter offrire il proprio servizio,
+inizialmente va configurato specificando il range di indirizzi tra cui può
+scegliere da dare agli ospiti, all'host fornisce indirizzo, maschera di rete,
+default gateway e DNS server. Esiste anche un \textit{leasing time}: ovvero un
+tempo per cui il DHCP tiene riservato per te il tale indirizzo IP in modo tale
+che se qualcuno se ne va non spreca risorse, l'host è capace di mandare un
+conferma poco prima che il leasing time scada in modo tale da rimanere
+attaccato alla rete per più tempo. Inoltre ogni DHCP server ha una propria
+lista con cui associa indirizzo MAC e IP assegnato all'host. Il DHCP però
+preseta un vulnerabilità perchè se si mandano richieste automatiche con MAC
+address sempre differenti on modo da saturarne la tabelle, questo
+\textit{denial of service} prende il nome di attacco DOS. Una possibile difesa
+è quella di dividere in due gruppi il pool IP e riservarne uno ai nuovi MAC e
+l'altro da MAC già visti tramite un \textit{access list}. A livello pratico il
+nuovo host nel pacchetto di livello rete scrive che il suo IP è 0.0.0.0 che
+appunto è un indirizzo riservato a questo e manda la richiesta in broadcast per
+la \textbf{porta 68} e aspetta la risposta della porta 67 (well known port
+number, in particolare 68 DHCP host e 67 DHCP service), questo processo si
+chaiama \textbf{DHCP discover}. Il processo DHCP sta dietro alla porta 67 e sai
+interpretare i campi del pacchetto:
+\begin{itemize}
+    \item \textbf{xid}: è un numero pseudocasuale che funge da cdice univoco durante l'assegnazione.
+    \item \textbf{MAC host}: il MAC address della scheda di rete che richiede di avere accesso.
+    \item \textbf{flag BROADCAST}: se 0 il server può rispondere mandando tramite la busta gialla, se 1 la risposta è anche in broadcast.
+\end{itemize}
+
+Alla risposta il server manda, in broadcast o meno, per la porta 67 un
+pacchetto con xid del richiedente, l'indirizzo \textbf{offerto}, l'indirizzo
+del router del DHCP server e il leasing time a quel punto l'host manda la
+\textbf{DHCP request} confermando l'indirizzo IP con un altro messaggio
+broadcast, questo serve perchè così nel caso 2 server DHCP abbiano risposto
+alla mia discover non mi vengano riservati 2 indirizzi e solo il server che mi
+ha offerto il tale IP lo segnali come in leasing. Il quarto messaggio è il
+\textbf{DHCP ack} che è mandato dal server in modo da completare correttamente
+le configurazioni ed entrare nello stato di \textbf{bound}. L'IP del server
+DHCP è utile da salvare così da non dover mandare un altro broadcast nel caso
+di rinnovo del leasing (\textbf{renewing}). Per il renewing si manda una
+request senza server ID ne IP richiesto. Per le assegnazioni ci sono anche le
+scadenze nel caso qualcosa vada storto, in quel caso bisogna ricominciare le
+operazioni da capo mentre quando il pool di indirizzi è pieno non viene data
+risposta.
+
+\paragraph{IPv6 e tunnelling IPv4}
+Il protocollo IPv6 nasce con la consapevolezza che, nonostante internet non
+fosse ancora così globale, 32 bit di indirizzamento non sarebbero bastati.
+Dunque i progettisti di rete hanno creato una nuova versione: IPv6
+\begin{itemize}
+    \item: 128 bit di indiirzzamento totali in modo tale da poter indirizzare un numero pressochè infinito di dispositivi
+    \item: non esiste più la frammentazione dei pacchetti tipica di IPv4
+    \item: differente struttura dei campi dei pacchetti
+\end{itemize}
+
+A questo punto si presenta il problema di integrazione tra un modo IPv4 e la
+nuova tecnologia, questo però è impensabile a livello pratico per cui bisogna
+integrare tra loro le due tecnologie. Per questo si usano router \textbf{dual
+    stack} che possono indirizzare sia indirizzi IPv4 e IPv6 attraverso i,
+\textbf{tunnelling}: non viene tradotto l'intero pacchetto ma quando arriva un
+pacchetto IPv6 esso viene inglobato da un pacchetto IPv4 e prosegue come tale.
+A fine del percorso, il ricevente IPv6 sbusterà l'IPv4 scoprendo così l'IPv6.
 \end{document}
